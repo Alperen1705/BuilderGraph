@@ -15,12 +15,15 @@ import {
   Wallet,
 } from "lucide-react";
 import { ContributionBarChart } from "@/components/dashboard/charts";
+import { ActivityTimeline } from "@/components/developers/activity-timeline";
 import { GithubMark } from "@/components/developers/developer-card";
 import { ProfileOwnerActions } from "@/components/developers/profile-owner-actions";
 import { RepositoryTabs } from "@/components/developers/repository-tabs";
 import { ReportButton } from "@/components/funding/report-modal";
 import { ProjectLogo } from "@/components/projects/project-card";
 import { EcosystemBadge } from "@/components/shared/ecosystem-badge";
+import { DataSourceBadge } from "@/components/shared/data-source-badge";
+import { WatchButton } from "@/components/shared/watch-button";
 import { langColor } from "@/components/shared/sparkline";
 import { DemoBadge, EmptyState, ErrorState } from "@/components/shared/states";
 import { Avatar } from "@/components/ui/avatar";
@@ -37,6 +40,7 @@ import {
   getSolanaNetwork,
   shortenSolanaAddress,
 } from "@/lib/solana/config";
+import { calculateDeveloperReputation } from "@/lib/reputation";
 import type { Developer } from "@/lib/types";
 
 type Params = { params: Promise<{ username: string }> };
@@ -95,6 +99,7 @@ export default async function DeveloperProfilePage({ params }: Params) {
   );
   const isOwner = !!viewer && !!d.userId && viewer.id === d.userId;
   const totalCommits = d.contributions.reduce((s, c) => s + c.commits, 0);
+  const reputation = calculateDeveloperReputation(d);
 
   const chartData = d.contributions.slice(0, 6).map((c) => ({
     name: c.projectSlug
@@ -114,13 +119,22 @@ export default async function DeveloperProfilePage({ params }: Params) {
           <ArrowLeft className="size-3.5" /> {t("developers.allDevelopers")}
         </Link>
 
-        {isOwner && (
-          <ProfileOwnerActions
-            username={d.username}
-            githubUsername={d.githubUsername}
-            allProjects={projects.filter((p) => p.source !== "demo")}
+        <div className="flex items-center gap-2">
+          <WatchButton
+            entityType="developer"
+            entitySlug={d.username}
+            label={d.name || `@${d.username}`}
+            subtitle={d.bio || `@${d.username}`}
+            href={`/developers/${d.username}`}
           />
-        )}
+          {isOwner && (
+            <ProfileOwnerActions
+              username={d.username}
+              githubUsername={d.githubUsername}
+              allProjects={projects.filter((p) => p.source !== "demo")}
+            />
+          )}
+        </div>
       </div>
 
       {/* Professional Technical Identity Header */}
@@ -245,6 +259,81 @@ export default async function DeveloperProfilePage({ params }: Params) {
         <Info className="mt-0.5 size-4 shrink-0 text-brand" />
         <p>{t("developers.contextBanner")}</p>
       </div>
+
+      {/* Transparent Developer Reputation System */}
+      <Card className="tech-corners">
+        <CardHeader className="border-b border-border pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle className="flex flex-wrap items-center gap-2">
+                {t("reputation.title")}
+                <Badge variant="brand">{t(`reputation.categories.${reputation.category}`)}</Badge>
+                {reputation.isDemo ? (
+                  <DataSourceBadge source="demo" />
+                ) : reputation.isEstimated ? (
+                  <DataSourceBadge source="estimated" />
+                ) : (
+                  <DataSourceBadge source="github" syncedAt={d.githubSyncedAt} />
+                )}
+              </CardTitle>
+              <CardDescription className="mt-1">{t("reputation.description")}</CardDescription>
+            </div>
+            <div className="flex items-baseline gap-1.5 rounded-sm border border-border bg-surface px-3.5 py-2 font-mono">
+              <span className="text-2xl font-semibold tabular-nums text-foreground">
+                {reputation.score}
+              </span>
+              <span className="text-xs text-muted-foreground">/ 100</span>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4 pt-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {reputation.factors.map((factor) => {
+              const pct = Math.round((factor.points / factor.maxPoints) * 100);
+              return (
+                <div
+                  key={factor.key}
+                  className="rounded-sm border border-border bg-background/60 p-3"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-medium text-foreground">
+                      {t(`reputation.factors.${factor.key}`)}
+                    </span>
+                    <span className="font-mono tabular-nums text-brand">
+                      {factor.points}/{factor.maxPoints}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-xs bg-muted">
+                    <div className="h-full bg-brand" style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                    <span className="truncate">{factor.detail}</span>
+                    <DataSourceBadge source={factor.source} className="shrink-0" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="font-mono text-[11px] text-muted-foreground">
+            {t("reputation.disclaimer")}
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Chronological Developer Activity Timeline */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("developers.timelineTitle")}</CardTitle>
+          <CardDescription>{t("developers.timelineDesc")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ActivityTimeline
+            contributions={d.contributions}
+            source={d.source}
+            syncedAt={d.githubSyncedAt}
+          />
+        </CardContent>
+      </Card>
 
       {/* Evidence vs Self-Reported Skills */}
       <div className="grid gap-4 lg:grid-cols-2">

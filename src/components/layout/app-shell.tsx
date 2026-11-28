@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Award,
+  Bookmark,
   Coins,
   FileText,
   FolderGit2,
@@ -22,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { CommandSearchTrigger } from "@/components/layout/command-palette";
+import { NotificationCenter } from "@/components/layout/notification-center";
 import { LanguageSwitcher, useI18n } from "@/components/providers/i18n-provider";
 import { ConnectWalletButton } from "@/components/providers/solana-wallet-provider";
 import { ThemeSwitcher } from "@/components/providers/theme-provider";
@@ -126,10 +128,14 @@ function SidebarNav({
 
   const coreItems: NavItem[] = [
     { href: "/dashboard", key: "nav.overview", icon: LayoutDashboard, exact: true },
+    { href: "/ecosystems", key: "nav.ecosystems", icon: Landmark, exact: true },
     { href: "/developers", key: "nav.developers", icon: Users },
     { href: "/projects", key: "nav.projects", icon: FolderGit2 },
+    { href: "/hackathons", key: "nav.hackathons", icon: Award },
+    { href: "/teams", key: "nav.teams", icon: Target, exact: true },
     { href: "/graph", key: "nav.networkGraph", icon: Network, exact: true },
     { href: "/matching", key: "nav.matching", icon: Target, exact: true },
+    { href: "/watchlist", key: "nav.watchlist", icon: Bookmark, exact: true },
   ];
 
   const fundingItems: NavItem[] = [
@@ -199,6 +205,7 @@ function UserBlock({
     return (
       <div className="flex flex-col items-center gap-2 border-t border-border pt-3">
         <ConnectWalletButton compact />
+        <NotificationCenter compact />
         <ThemeSwitcher iconOnly />
         <LanguageSwitcher compact className="flex-col p-0.5" />
         {user.signedIn ? (
@@ -236,6 +243,7 @@ function UserBlock({
   return (
     <div className="space-y-2.5 border-t border-border pt-3">
       <ConnectWalletButton fullWidth />
+      <NotificationCenter />
       <div className="flex items-center justify-between px-1">
         <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
           {t("common.theme")}

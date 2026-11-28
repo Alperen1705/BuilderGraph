@@ -92,8 +92,12 @@
     "dashboard": "Dashboard",
     "developers": "Developers",
     "projects": "Projects",
+    "ecosystems": "Ecosystems",
+    "hackathons": "Hackathons",
     "networkGraph": "Network Graph",
+    "teams": "Team Finder",
     "matching": "Matching",
+    "watchlist": "Watchlist",
     "fundingExplorer": "Funding Explorer",
     "myApplications": "My Applications",
     "fundingDashboard": "Funding Dashboard",
@@ -474,7 +478,9 @@
     "demoSkillsDesc": "Simulated role signals defined for this automated demo profile.",
     "githubNotFound": "No public GitHub user found with that username.",
     "githubRateLimited": "GitHub public API rate limit reached. Add a server-side GITHUB_TOKEN or try again shortly.",
-    "openFullProfile": "Open Full Builder Profile"
+    "openFullProfile": "Open Full Builder Profile",
+    "timelineTitle": "Activity Timeline",
+    "timelineDesc": "Chronological contribution history across repositories and ecosystems."
   },
   "projects": {
     "title": "Project Explorer",
@@ -556,7 +562,14 @@
     "applyWithProject": "Find funding for this project",
     "filterTechnology": "Technology",
     "featuredStrip": "Featured & High-Momentum Protocols",
-    "recentlyUpdatedStrip": "Recently Updated"
+    "recentlyUpdatedStrip": "Recently Updated",
+    "repoLookupLabel": "Inspect any public GitHub repository",
+    "repoLookupError": "Could not load repository intelligence.",
+    "repoHealthTitle": "Repository Health Indicators",
+    "healthActive": "Maintenance active (≤45d)",
+    "healthQuiet": "No recent pushes (>45d)",
+    "healthDocsPresent": "README / Docs detected",
+    "healthDocsMissing": "No README signal"
   },
   "graph": {
     "title": "Network Graph",
@@ -895,6 +908,165 @@
     "failedDesc": "Verify that your wallet extension is unlocked and try again.",
     "connectedToast": "Connected {wallet} ({address})",
     "disconnectedToast": "Wallet disconnected.",
-    "securityNotice": "Read-only public identity: BuilderGraph never requests seed phrases, private keys, automatic signatures or fund transfers."
+    "securityNotice": "Read-only public identity: BuilderGraph never requests seed phrases, private keys, automatic signatures or fund transfers.",
+    "wrongNetworkWarning": "Wrong network detected. Please switch to Solana Devnet.",
+    "verificationLabel": "Ownership",
+    "verifiedBadge": "Verified",
+    "notVerifiedBadge": "Not Verified",
+    "verifyButton": "Verify Wallet",
+    "signingMessage": "Signing…",
+    "verifyingSignature": "Verifying…",
+    "verifyNoWallet": "Connected wallet adapter not found.",
+    "verifyNonceFailed": "Failed to request verification challenge from server.",
+    "verifyNonceExpired": "Verification challenge expired. Please try again.",
+    "verifyNonceReused": "Verification challenge already used. Please request a new one.",
+    "verifyRejected": "Signature request was rejected in your wallet.",
+    "verifyFailed": "Wallet signature verification failed."
+  },
+  "dataSource": {
+    "github": "GitHub Data",
+    "user_provided": "User Provided",
+    "demo": "Demo Data",
+    "onchain": "On-chain Data",
+    "verified": "Verified",
+    "estimated": "Estimated",
+    "not_available": "Not Available"
+  },
+  "reputation": {
+    "title": "Developer Reputation",
+    "description": "Transparent heuristic score derived from public repositories, maintenance recency, capped contributions, project diversity and ecosystem signals.",
+    "disclaimer": "Reputation scores are contextual heuristics — never a standalone guarantee of engineering quality or a formal credential.",
+    "categories": {
+      "emerging": "Emerging Builder",
+      "active_builder": "Active Builder",
+      "core_contributor": "Core Contributor",
+      "ecosystem_pillar": "Ecosystem Pillar"
+    },
+    "factors": {
+      "repositories": "Public Repositories",
+      "maintenance": "Maintenance Activity",
+      "contributions": "Commits & PRs (Capped)",
+      "projectDiversity": "Project Participation",
+      "technologies": "Technologies & Skills",
+      "ecosystems": "Ecosystem Affiliations"
+    }
+  },
+  "teams": {
+    "title": "Team Finder",
+    "description": "Discover blockchain projects looking for contributors, inspect required roles and express interest without mandatory login.",
+    "searchPlaceholder": "Search projects, needed roles or technologies…",
+    "collabTypeAll": "All collaboration types",
+    "collabTypes": {
+      "core_contributor": "Core Contributor",
+      "bounty": "Bounty / Milestone",
+      "hackathon": "Hackathon Team",
+      "part_time": "Part-time",
+      "open_source": "Open Source"
+    },
+    "neededRolesLabel": "Needed Roles",
+    "expressInterest": "Express Interest",
+    "modalTitle": "Express Interest — {name}",
+    "modalDesc": "Share your target role and contact handle. Saved locally in your browser for MVP without mandatory login.",
+    "noLoginNotice": "No-login MVP mode: your interest note is saved locally in your browser rather than sent to a private backend.",
+    "roleLabel": "Target role",
+    "contactLabel": "Public contact handle",
+    "noteLabel": "Short introduction",
+    "notePlaceholder": "Briefly describe your relevant experience or repositories…",
+    "saveInterestBtn": "Save Interest Locally",
+    "interestSavedLocal": "Collaboration interest saved locally in this browser.",
+    "emptyTitle": "No matching team opportunities",
+    "emptyDesc": "Try clearing filters or selecting another ecosystem."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "Live ecosystem, funding and project updates. Preferences are stored locally without sensitive data.",
+    "empty": "No notifications match your active category filters.",
+    "categories": {
+      "funding": "Funding",
+      "deadline": "Deadlines",
+      "project": "Projects",
+      "ecosystem": "Ecosystem"
+    }
+  },
+  "health": {
+    "title": "Project Health Score",
+    "description": "Observable technical activity score (0–100) across commit cadence, contributors, updates, freshness, and metadata.",
+    "staleBadge": "Stale (>90d)",
+    "disclaimer": "Health Score measures observable technical activity only — never a guarantee of software quality or security.",
+    "categories": {
+      "excellent": "Excellent",
+      "healthy": "Healthy",
+      "moderate": "Moderate",
+      "low_activity": "Low Activity"
+    },
+    "factors": {
+      "commitVelocity": "Commit Velocity",
+      "contributorBreadth": "Contributors",
+      "updateRecency": "Update Recency",
+      "repoFreshness": "Repo Freshness",
+      "documentation": "Documentation"
+    }
+  },
+  "ecosystems": {
+    "title": "Ecosystem Intelligence",
+    "description": "Compare Solana, Ethereum, Sui, Aptos, and other ecosystems using real and seeded intelligence.",
+    "comparisonTitle": "Ecosystem Comparison Matrix",
+    "activeProjects": "Active",
+    "quickLinks": "Filtered Views"
+  },
+  "hackathons": {
+    "title": "Hackathon Intelligence",
+    "description": "Explore active, upcoming, and completed hackathons with participating teams and separated leaderboards.",
+    "allHackathons": "All hackathons",
+    "teamsLabel": "teams",
+    "emptyTitle": "No hackathons match these filters",
+    "emptyDesc": "Try selecting another status or ecosystem.",
+    "participatingTitle": "Participating Projects",
+    "participatingDesc": "All teams and submissions grouped under this hackathon.",
+    "noProjectsYet": "No participating projects recorded yet.",
+    "leaderboardSeparationNote": "Official Rankings, Community Votes, and BuilderGraph Technical Scores are kept strictly separate and never merged into a single score.",
+    "officialRankingTitle": "Official Ranking",
+    "officialNotAnnounced": "Official results have not been announced yet.",
+    "communityRankingTitle": "Community Ranking",
+    "technicalScoreTitle": "BuilderGraph Technical Score",
+    "statuses": {
+      "active": "Active",
+      "upcoming": "Upcoming",
+      "completed": "Completed"
+    }
+  },
+  "watchlist": {
+    "eyebrow": "PERSONAL INTELLIGENCE",
+    "title": "Watchlist",
+    "subtitle": "Track projects, developers, ecosystems, hackathons, and funding programs in one place.",
+    "watch": "Watch",
+    "watching": "Watching",
+    "unwatch": "Remove from watchlist",
+    "emptyTitle": "Your watchlist is empty",
+    "emptyDesc": "Click Watch on any project, developer, hackathon, or funding page to track updates here.",
+    "healthScore": "Health Score",
+    "recentActivity": "Recent Activity",
+    "openDetail": "Open",
+    "tabs": {
+      "all": "All",
+      "projects": "Projects",
+      "developers": "Developers",
+      "ecosystems": "Ecosystems",
+      "hackathons": "Hackathons",
+      "funding": "Funding"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unread": "unread",
+    "markAllRead": "Mark all as read",
+    "empty": "No notifications in this category.",
+    "filters": {
+      "all": "All",
+      "projects": "Projects",
+      "developers": "Developers",
+      "funding": "Funding",
+      "hackathons": "Hackathons"
+    }
   }
 }

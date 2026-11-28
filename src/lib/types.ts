@@ -350,3 +350,49 @@ export interface ModerationReport {
   resolutionNote?: string | null;
   createdAt: string;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Hackathon Intelligence Types                                               */
+/* -------------------------------------------------------------------------- */
+
+export type HackathonStatus = "active" | "upcoming" | "completed";
+
+export interface Hackathon {
+  id: string;
+  name: string;
+  slug: string;
+  organizer: string;
+  description: string;
+  ecosystem: string;
+  startDate: string;
+  endDate: string;
+  status: HackathonStatus;
+  officialUrl: string;
+  submissionUrl: string;
+  createdAt: string;
+  source: DataSource;
+}
+
+export interface HackathonProject {
+  id: string;
+  hackathonId: string;
+  projectId: string;
+  projectSlug: string;
+  projectName: string;
+  projectDescription: string;
+  teamName: string;
+  category: string;
+  ecosystem: string;
+  technologies: string[];
+  submissionUrl: string;
+  demoUrl: string;
+  githubRepoUrl: string;
+  officialRank: number | null;
+  award: string | null;
+  officialScore: number | null;
+  officialResultUrl: string | null;
+  resultVerifiedAt: string | null;
+  communityVotes: number;
+  createdAt: string;
+  source: DataSource;
+}

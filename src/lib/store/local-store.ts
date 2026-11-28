@@ -13,6 +13,8 @@ import type {
   FundingOpportunity,
   FundingProvider,
   FundingReview,
+  Hackathon,
+  HackathonProject,
   ModerationReport,
   Project,
   ProjectFundingRecord,
@@ -46,6 +48,8 @@ export interface LocalDatabase {
   fundingApplications: FundingApplication[];
   fundingRecords: ProjectFundingRecord[];
   moderationReports: ModerationReport[];
+  hackathons: Hackathon[];
+  hackathonProjects: HackathonProject[];
 }
 
 function emptyDb(): LocalDatabase {
@@ -58,6 +62,8 @@ function emptyDb(): LocalDatabase {
     fundingApplications: [],
     fundingRecords: [],
     moderationReports: [],
+    hackathons: [],
+    hackathonProjects: [],
   };
 }
 

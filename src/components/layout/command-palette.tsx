@@ -64,15 +64,33 @@ interface SearchOpportunity {
   isDemo: boolean;
 }
 
+interface SearchHackathon {
+  slug: string;
+  name: string;
+  ecosystem: string;
+  organizer: string;
+  status: string;
+  isDemo: boolean;
+}
+
+interface SearchEcosystem {
+  slug: string;
+  name: string;
+  short: string;
+  description: string;
+}
+
 interface SearchIndex {
   developers: SearchDeveloper[];
   projects: SearchProject[];
   opportunities: SearchOpportunity[];
+  hackathons?: SearchHackathon[];
+  ecosystems?: SearchEcosystem[];
 }
 
 interface PaletteItem {
   id: string;
-  group: "nav" | "developers" | "projects" | "funding";
+  group: "nav" | "developers" | "projects" | "funding" | "hackathons" | "ecosystems";
   title: string;
   subtitle?: string;
   badge?: string;
@@ -230,6 +248,30 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
         onSelect: () => go("/projects"),
       },
       {
+        id: "nav-ecosystems",
+        group: "nav",
+        title: t("nav.ecosystems"),
+        subtitle: "/ecosystems",
+        icon: Globe,
+        onSelect: () => go("/ecosystems"),
+      },
+      {
+        id: "nav-hackathons",
+        group: "nav",
+        title: t("nav.hackathons"),
+        subtitle: "/hackathons",
+        icon: Award,
+        onSelect: () => go("/hackathons"),
+      },
+      {
+        id: "nav-teams",
+        group: "nav",
+        title: t("nav.teams"),
+        subtitle: "/teams",
+        icon: Users,
+        onSelect: () => go("/teams"),
+      },
+      {
         id: "nav-graph",
         group: "nav",
         title: t("nav.networkGraph"),
@@ -377,7 +419,49 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
         onSelect: () => go(`/funding/${o.slug}`),
       }));
 
-    return [...filteredNav, ...devItems, ...projItems, ...oppItems];
+    const hackathonItems: PaletteItem[] = (index?.hackathons ?? [])
+      .filter((h) =>
+        q
+          ? [h.name, h.ecosystem, h.organizer, h.status].join(" ").toLowerCase().includes(q)
+          : true,
+      )
+      .slice(0, q ? 5 : 2)
+      .map((h) => ({
+        id: `hack-${h.slug}`,
+        group: "hackathons",
+        title: h.name,
+        subtitle: `${h.ecosystem} · ${h.organizer}`,
+        badge: h.status,
+        isDemo: h.isDemo,
+        icon: Award,
+        onSelect: () => go(`/hackathons/${h.slug}`),
+      }));
+
+    const ecosystemItems: PaletteItem[] = (index?.ecosystems ?? [])
+      .filter((e) =>
+        q
+          ? [e.name, e.short, e.description].join(" ").toLowerCase().includes(q)
+          : true,
+      )
+      .slice(0, q ? 5 : 2)
+      .map((e) => ({
+        id: `eco-${e.slug}`,
+        group: "ecosystems",
+        title: e.name,
+        subtitle: e.description,
+        badge: e.short,
+        icon: Globe,
+        onSelect: () => go(`/ecosystems?eco=${e.slug}`),
+      }));
+
+    return [
+      ...filteredNav,
+      ...devItems,
+      ...projItems,
+      ...oppItems,
+      ...hackathonItems,
+      ...ecosystemItems,
+    ];
   }, [query, index, locale, theme, publicKey, openWalletModal, go, setLocale, toggleTheme, t]);
 
   const clampedIndex = Math.min(activeIndex, Math.max(0, items.length - 1));
@@ -400,6 +484,8 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
     { key: "developers", label: t("palette.groupDevelopers") },
     { key: "projects", label: t("palette.groupProjects") },
     { key: "funding", label: t("palette.groupFunding") },
+    { key: "hackathons", label: t("nav.hackathons") },
+    { key: "ecosystems", label: t("nav.ecosystems") },
   ];
 
   return (

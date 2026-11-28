@@ -92,8 +92,12 @@
     "dashboard": "Kontrol Paneli",
     "developers": "Geliştiriciler",
     "projects": "Projeler",
+    "ecosystems": "Ekosistemler",
+    "hackathons": "Hackathonlar",
     "networkGraph": "Ağ Haritası",
+    "teams": "Ekip Bulucu",
     "matching": "Eşleştirme",
+    "watchlist": "Takip Listesi",
     "fundingExplorer": "Fon Keşfi",
     "myApplications": "Başvurularım",
     "fundingDashboard": "Fon Sağlayıcı Paneli",
@@ -474,7 +478,9 @@
     "demoSkillsDesc": "Bu otomatik demo profili için tanımlanmış örnek rol sinyalleri.",
     "githubNotFound": "Bu kullanıcı adına sahip herkese açık bir GitHub profili bulunamadı.",
     "githubRateLimited": "GitHub açık API istek sınırına ulaşıldı. Sunucu tarafında GITHUB_TOKEN tanımlayın veya biraz sonra tekrar deneyin.",
-    "openFullProfile": "Tam Geliştirici Profilini Aç"
+    "openFullProfile": "Tam Geliştirici Profilini Aç",
+    "timelineTitle": "Aktivite Zaman Çizelgesi",
+    "timelineDesc": "Kod depoları ve ekosistemler genelinde kronolojik katkı geçmişi."
   },
   "projects": {
     "title": "Proje Keşfi",
@@ -556,7 +562,14 @@
     "applyWithProject": "Bu proje için fon bul",
     "filterTechnology": "Teknoloji",
     "featuredStrip": "Öne Çıkan ve Yüksek İvmeli Protokoller",
-    "recentlyUpdatedStrip": "Son Güncellenenler"
+    "recentlyUpdatedStrip": "Son Güncellenenler",
+    "repoLookupLabel": "Herhangi bir açık GitHub deposunu incele",
+    "repoLookupError": "Kod deposu istihbaratı yüklenemedi.",
+    "repoHealthTitle": "Kod Deposu Sağlık Göstergeleri",
+    "healthActive": "Bakım aktif (≤45g)",
+    "healthQuiet": "Yakın zamanda push yok (>45g)",
+    "healthDocsPresent": "README / Doküman algılandı",
+    "healthDocsMissing": "README sinyali yok"
   },
   "graph": {
     "title": "Ağ Haritası",
@@ -895,6 +908,165 @@
     "failedDesc": "Cüzdan eklentinizin kilitli olmadığından emin olup tekrar deneyin.",
     "connectedToast": "{wallet} bağlandı ({address})",
     "disconnectedToast": "Cüzdan bağlantısı kesildi.",
-    "securityNotice": "Salt okunur kimlik: BuilderGraph asla kurtarma kelimeleri (seed phrase), özel anahtar, otomatik işlem imzası talep etmez ve fon transferi yapmaz."
+    "securityNotice": "Salt okunur kimlik: BuilderGraph asla kurtarma kelimeleri (seed phrase), özel anahtar, otomatik işlem imzası talep etmez ve fon transferi yapmaz.",
+    "wrongNetworkWarning": "Yanlış ağ algılandı. Lütfen Solana Devnet ağına geçin.",
+    "verificationLabel": "Sahiplik",
+    "verifiedBadge": "Doğrulandı",
+    "notVerifiedBadge": "Doğrulanmadı",
+    "verifyButton": "Cüzdanı Doğrula",
+    "signingMessage": "İmzalanıyor…",
+    "verifyingSignature": "Doğrulanıyor…",
+    "verifyNoWallet": "Bağlı cüzdan adaptörü bulunamadı.",
+    "verifyNonceFailed": "Sunucudan doğrulama kodu alınamadı.",
+    "verifyNonceExpired": "Doğrulama kodunun süresi doldu. Lütfen tekrar deneyin.",
+    "verifyNonceReused": "Bu doğrulama kodu zaten kullanıldı. Lütfen yeni bir kod isteyin.",
+    "verifyRejected": "İmza isteği cüzdanınızda reddedildi.",
+    "verifyFailed": "Cüzdan imza doğrulaması başarısız oldu."
+  },
+  "dataSource": {
+    "github": "GitHub Verisi",
+    "user_provided": "Kullanıcı Beyanı",
+    "demo": "Demo Verisi",
+    "onchain": "Zincir Üstü Veri",
+    "verified": "Doğrulanmış",
+    "estimated": "Tahmini",
+    "not_available": "Mevcut Değil"
+  },
+  "reputation": {
+    "title": "Geliştirici İtibarı",
+    "description": "Açık kod depoları, bakım güncelliği, üst sınırlı katkılar, proje çeşitliliği ve ekosistem sinyallerinden hesaplanan şeffaf puan.",
+    "disclaimer": "İtibar puanları bağlamsal göstergelerdir — tek başına mühendislik kalitesi garantisi veya resmi sertifika değildir.",
+    "categories": {
+      "emerging": "Yeni Geliştirici",
+      "active_builder": "Aktif Geliştirici",
+      "core_contributor": "Çekirdek Katkıcı",
+      "ecosystem_pillar": "Ekosistem Öncüsü"
+    },
+    "factors": {
+      "repositories": "Açık Kod Depoları",
+      "maintenance": "Bakım Aktivitesi",
+      "contributions": "Commit ve PR (Üst Sınırlı)",
+      "projectDiversity": "Proje Katılımı",
+      "technologies": "Teknolojiler ve Beceriler",
+      "ecosystems": "Ekosistem Bağlılıkları"
+    }
+  },
+  "teams": {
+    "title": "Ekip Bulucu",
+    "description": "Katkıcı arayan blockchain projelerini keşfedin, aranan rolleri inceleyin ve giriş yapmadan ilginizi paylaşın.",
+    "searchPlaceholder": "Proje, aranan rol veya teknoloji ara…",
+    "collabTypeAll": "Tüm iş birliği türleri",
+    "collabTypes": {
+      "core_contributor": "Çekirdek Katkıcı",
+      "bounty": "Bounty / Kilometre Taşı",
+      "hackathon": "Hackathon Ekibi",
+      "part_time": "Yarı Zamanlı",
+      "open_source": "Açık Kaynak"
+    },
+    "neededRolesLabel": "Aranan Roller",
+    "expressInterest": "İlgi Bildir",
+    "modalTitle": "İlgi Bildir — {name}",
+    "modalDesc": "Hedef rolünüzü ve iletişim bilginizi paylaşın. Girişsiz MVP modunda tarayıcınıza yerel olarak kaydedilir.",
+    "noLoginNotice": "Girişsiz MVP modu: ilgi notunuz özel bir sunucuya gönderilmek yerine tarayıcınıza yerel olarak kaydedilir.",
+    "roleLabel": "Hedef rol",
+    "contactLabel": "Açık iletişim adresi",
+    "noteLabel": "Kısa tanıtım",
+    "notePlaceholder": "İlgili deneyiminizi veya kod depolarınızı kısaca paylaşın…",
+    "saveInterestBtn": "İlgiyi Yerel Kaydet",
+    "interestSavedLocal": "İş birliği ilgisi bu tarayıcıya yerel olarak kaydedildi.",
+    "emptyTitle": "Eşleşen ekip fırsatı bulunamadı",
+    "emptyDesc": "Filtreleri temizlemeyi veya başka bir ekosistem seçmeyi deneyin."
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "description": "Canlı ekosistem, fonlama ve proje güncellemeleri. Tercihler hassas veri olmadan yerel saklanır.",
+    "empty": "Seçili kategori filtrelerine uyan bildirim yok.",
+    "categories": {
+      "funding": "Fonlama",
+      "deadline": "Son Tarihler",
+      "project": "Projeler",
+      "ecosystem": "Ekosistem"
+    }
+  },
+  "health": {
+    "title": "Proje Sağlık Puanı",
+    "description": "Commit ritmi, katkıcı sayısı, güncelleme sıklığı, depo güncelliği ve dokümantasyondan hesaplanan teknik aktivite puanı (0–100).",
+    "staleBadge": "Güncel Değil (>90g)",
+    "disclaimer": "Sağlık Puanı yalnızca gözlemlenebilir teknik aktiviteyi ölçer — yazılım kalitesi veya güvenlik garantisi değildir.",
+    "categories": {
+      "excellent": "Mükemmel",
+      "healthy": "Sağlıklı",
+      "moderate": "Orta",
+      "low_activity": "Düşük Aktivite"
+    },
+    "factors": {
+      "commitVelocity": "Commit Hızı",
+      "contributorBreadth": "Katkıcılar",
+      "updateRecency": "Güncelleme Sıklığı",
+      "repoFreshness": "Depo Güncelliği",
+      "documentation": "Dokümantasyon"
+    }
+  },
+  "ecosystems": {
+    "title": "Ekosistem İstihbaratı",
+    "description": "Solana, Ethereum, Sui, Aptos ve diğer ekosistemleri gerçek ve örnek verilerle karşılaştırın.",
+    "comparisonTitle": "Ekosistem Karşılaştırma Matrisi",
+    "activeProjects": "Aktif",
+    "quickLinks": "Filtreli Görünümler"
+  },
+  "hackathons": {
+    "title": "Hackathon İstihbaratı",
+    "description": "Aktif, yaklaşan ve tamamlanan hackathonları, katılımcı takımları ve ayrıştırılmış liderlik tablolarını keşfedin.",
+    "allHackathons": "Tüm hackathonlar",
+    "teamsLabel": "takım",
+    "emptyTitle": "Filtrelere uyan hackathon bulunamadı",
+    "emptyDesc": "Farklı bir durum veya ekosistem seçmeyi deneyin.",
+    "participatingTitle": "Katılımcı Projeler",
+    "participatingDesc": "Bu hackathon altında yer alan tüm takımlar ve projeler.",
+    "noProjectsYet": "Henüz katılımcı proje kaydedilmedi.",
+    "leaderboardSeparationNote": "Resmî Sıralama, Topluluk Oyları ve BuilderGraph Teknik Puanı birbirinden kesinlikle ayrı tutulur ve tek bir puana birleştirilmez.",
+    "officialRankingTitle": "Resmî Sıralama",
+    "officialNotAnnounced": "Resmî sonuçlar henüz açıklanmadı.",
+    "communityRankingTitle": "Topluluk Sıralaması",
+    "technicalScoreTitle": "BuilderGraph Teknik Puanı",
+    "statuses": {
+      "active": "Aktif",
+      "upcoming": "Yaklaşan",
+      "completed": "Tamamlandı"
+    }
+  },
+  "watchlist": {
+    "eyebrow": "KİŞİSEL İSTİHBARAT",
+    "title": "Takip Listesi",
+    "subtitle": "Projeleri, geliştiricileri, ekosistemleri, hackathonları ve hibe programlarını tek yerden takip edin.",
+    "watch": "Takip Et",
+    "watching": "Takip Ediliyor",
+    "unwatch": "Takipten çıkar",
+    "emptyTitle": "Takip listeniz boş",
+    "emptyDesc": "Güncellemeleri burada görmek için herhangi bir proje, geliştirici, hackathon veya hibe sayfasında Takip Et'e tıklayın.",
+    "healthScore": "Sağlık Skoru",
+    "recentActivity": "Son Aktivite",
+    "openDetail": "Aç",
+    "tabs": {
+      "all": "Tümü",
+      "projects": "Projeler",
+      "developers": "Geliştiriciler",
+      "ecosystems": "Ekosistemler",
+      "hackathons": "Hackathonlar",
+      "funding": "Hibeler"
+    }
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "unread": "okunmamış",
+    "markAllRead": "Tümünü okundu işaretle",
+    "empty": "Bu kategoride bildirim yok.",
+    "filters": {
+      "all": "Tümü",
+      "projects": "Projeler",
+      "developers": "Geliştiriciler",
+      "funding": "Hibeler",
+      "hackathons": "Hackathonlar"
+    }
   }
 }

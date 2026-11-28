@@ -1,23 +1,31 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Coins, ExternalLink, Globe, RefreshCw, Star, Users } from "lucide-react";
+import { ArrowLeft, Coins, ExternalLink, Globe, RefreshCw, Star, Trophy, Users } from "lucide-react";
 import { ActivityChart } from "@/components/dashboard/charts";
 import { GithubMark } from "@/components/developers/developer-card";
 import { ReportButton } from "@/components/funding/report-modal";
 import { ProjectFundingDisclosureSection } from "@/components/funding/supported-projects-list";
 import { activityLevel, ProjectLogo, StatusBadge } from "@/components/projects/project-card";
 import { ProjectDetailOwnerControls } from "@/components/projects/project-form-modal";
+import { DataSourceBadge } from "@/components/shared/data-source-badge";
 import { EcosystemBadge } from "@/components/shared/ecosystem-badge";
 import { DemoBadge, EmptyState } from "@/components/shared/states";
+import { WatchButton } from "@/components/shared/watch-button";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/auth/session";
-import { getDevelopers, getProject, getSupportedFundingRecords } from "@/lib/data";
+import {
+  getDevelopers,
+  getHackathonsForProject,
+  getProject,
+  getSupportedFundingRecords,
+} from "@/lib/data";
 import { ECOSYSTEMS } from "@/lib/ecosystems";
 import { formatLocaleDate, formatLocaleNumber, formatTimeAgo } from "@/lib/i18n";
 import { getServerI18n } from "@/lib/i18n/server";
+import { calculateProjectHealth } from "@/lib/project-health";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -39,7 +47,7 @@ export default async function ProjectDetailPage({ params }: Params) {
   const isOwner =
     !!viewer && (project.ownerUserId === viewer.id || viewer.role === "admin");
 
-  const [{ developers }, { records: fundingRecords }] = await Promise.all([
+  const [{ developers }, { records: fundingRecords }, projectHackathons] = await Promise.all([
     getDevelopers({ includeDemo: project.source === "demo" }),
     getSupportedFundingRecords({
       includeDemo: project.source === "demo",
@@ -47,7 +55,9 @@ export default async function ProjectDetailPage({ params }: Params) {
       viewerUserId: viewer?.id ?? null,
       includeOwnerPrivate: isOwner,
     }),
+    getHackathonsForProject(project.slug),
   ]);
+  const health = calculateProjectHealth(project);
 
   const contributors = developers
     .map((dev) => {
@@ -74,12 +84,94 @@ export default async function ProjectDetailPage({ params }: Params) {
           <ArrowLeft className="size-3.5" /> {t("projects.allProjects")}
         </Link>
 
-        <ProjectDetailOwnerControls
-          project={project}
-          isOwner={isOwner}
-          signedIn={!!viewer}
-        />
+        <div className="flex items-center gap-2">
+          <WatchButton
+            entityType="project"
+            entitySlug={project.slug}
+            label={project.name}
+            subtitle={`${project.ecosystem} · ${project.stage}`}
+            href={`/projects/${project.slug}`}
+          />
+          <ProjectDetailOwnerControls
+            project={project}
+            isOwner={isOwner}
+            signedIn={!!viewer}
+          />
+        </div>
       </div>
+
+      {/* Explainable Project Health Score */}
+      <Card className="tech-corners">
+        <CardHeader className="border-b border-border pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle className="flex flex-wrap items-center gap-2">
+                {t("health.title")}
+                <Badge
+                  variant={
+                    health.category === "excellent" || health.category === "healthy"
+                      ? "success"
+                      : health.category === "moderate"
+                        ? "brand"
+                        : "warning"
+                  }
+                >
+                  {t(`health.categories.${health.category}`)}
+                </Badge>
+                {health.isStale && <Badge variant="warning">{t("health.staleBadge")}</Badge>}
+                <DataSourceBadge
+                  source={project.source === "demo" ? "demo" : "estimated"}
+                  syncedAt={project.lastRepoSyncAt}
+                />
+              </CardTitle>
+              <CardDescription className="mt-1">{t("health.description")}</CardDescription>
+            </div>
+            <div className="flex items-baseline gap-1.5 rounded-sm border border-border bg-surface px-3.5 py-2 font-mono">
+              <span className="text-2xl font-semibold tabular-nums text-foreground">
+                {health.score}
+              </span>
+              <span className="text-xs text-muted-foreground">/ 100</span>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4 pt-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {health.factors.map((f) => {
+              const pct = Math.round((f.points / f.maxPoints) * 100);
+              return (
+                <div key={f.key} className="rounded-sm border border-border bg-background/60 p-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-foreground">{t(`health.factors.${f.key}`)}</span>
+                    <span className="font-mono text-brand">
+                      {f.points}/{f.maxPoints}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-xs bg-muted">
+                    <div className="h-full bg-brand" style={{ width: `${pct}%` }} />
+                  </div>
+                  <p className="mt-1.5 truncate text-[11px] text-muted-foreground">{f.detail}</p>
+                </div>
+              );
+            })}
+          </div>
+          {projectHackathons.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs">
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase text-muted-foreground">
+                <Trophy className="size-3.5 text-warning" /> {t("nav.hackathons")}:
+              </span>
+              {projectHackathons.map(({ hackathon, entry }) => (
+                <Link key={hackathon.id} href={`/hackathons/${hackathon.slug}`}>
+                  <Badge variant={entry.award ? "success" : "outline"}>
+                    {hackathon.name}
+                    {entry.award ? ` · ${entry.award}` : ""}
+                  </Badge>
+                </Link>
+              ))}
+            </div>
+          )}
+          <p className="font-mono text-[11px] text-muted-foreground">{t("health.disclaimer")}</p>
+        </CardContent>
+      </Card>
 
       <Card className="p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">

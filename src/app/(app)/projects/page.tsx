@@ -1,5 +1,6 @@
 import { ProjectExplorer } from "@/components/projects/project-explorer";
 import { AddProjectButton } from "@/components/projects/project-form-modal";
+import { RepoLookup } from "@/components/projects/repo-lookup";
 import { PageHeader } from "@/components/shared/page-header";
 import { DataNotice } from "@/components/shared/states";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -29,7 +30,12 @@ export default async function ProjectsPage({
       <PageHeader
         title={t("projects.title")}
         description={t("projects.description")}
-        actions={<AddProjectButton signedIn={!!user} />}
+        actions={
+          <div className="flex flex-wrap items-end gap-3">
+            <RepoLookup />
+            <AddProjectButton signedIn={!!user} />
+          </div>
+        }
       />
       <DataNotice supabaseConfigured={isSupabaseConfigured()} demoEnabled={demoEnabled} />
       <ProjectExplorer

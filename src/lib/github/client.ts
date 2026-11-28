@@ -68,10 +68,15 @@ interface GhRepo {
   description: string | null;
   html_url: string;
   language: string | null;
+  default_branch?: string;
   stargazers_count: number;
   forks_count: number;
+  open_issues_count?: number;
   pushed_at: string | null;
+  updated_at?: string | null;
   fork: boolean;
+  has_wiki?: boolean;
+  license?: { spdx_id?: string | null; name?: string | null } | null;
   topics?: string[];
   owner: { login: string };
 }
@@ -290,6 +295,15 @@ export function parseGithubRepoFullName(input: string): string | null {
   return null;
 }
 
+export interface GithubRepoHealth {
+  maintenanceActive: boolean;
+  hasDocumentationSignal: boolean;
+  openIssuesCount: number;
+  recentReleasesCount: number;
+  contributorCount: number;
+  disclaimer: string;
+}
+
 export interface GithubRepoIntel {
   githubId: number;
   fullName: string;
@@ -297,15 +311,21 @@ export interface GithubRepoIntel {
   name: string;
   description: string | null;
   htmlUrl: string;
+  defaultBranch: string;
   primaryLanguage: string | null;
   languages: Record<string, number>;
   technologies: string[];
   stars: number;
   forks: number;
+  openIssues: number;
+  openPullRequests: number;
   isFork: boolean;
   pushedAt: string | null;
+  updatedAt: string | null;
+  licenseName: string | null;
   contributors: { login: string; commits: number }[];
   activity: { month: string; commits: number }[];
+  health: GithubRepoHealth;
   fetchedAt: string;
 }
 
@@ -317,10 +337,13 @@ export async function fetchGithubRepoIntel(repoUrlOrName: string): Promise<Githu
   if (!repoRes.ok) return repoRes;
   const repo = repoRes.data;
 
-  const [langRes, contribRes, commitsRes] = await Promise.all([
+  const [langRes, contribRes, commitsRes, pullsRes, releasesRes, readmeRes] = await Promise.all([
     ghFetch<Record<string, number>>(`/repos/${repo.full_name}/languages`),
     ghFetch<GhContributor[]>(`/repos/${repo.full_name}/contributors?per_page=30`),
     ghFetch<GhCommit[]>(`/repos/${repo.full_name}/commits?per_page=80`),
+    ghFetch<unknown[]>(`/repos/${repo.full_name}/pulls?state=open&per_page=30`),
+    ghFetch<unknown[]>(`/repos/${repo.full_name}/releases?per_page=5`),
+    ghFetch<{ name?: string }>(`/repos/${repo.full_name}/readme`),
   ]);
 
   const languages = langRes.ok ? langRes.data : {};
@@ -354,6 +377,15 @@ export async function fetchGithubRepoIntel(repoUrlOrName: string): Promise<Githu
     .map(([l]) => l);
   const technologies = [...new Set([...topLangs, ...(repo.topics ?? []).slice(0, 4)])];
 
+  const openPullRequests = pullsRes.ok && Array.isArray(pullsRes.data) ? pullsRes.data.length : 0;
+  const recentReleasesCount =
+    releasesRes.ok && Array.isArray(releasesRes.data) ? releasesRes.data.length : 0;
+  const hasReadme = readmeRes.ok;
+  const lastTouchIso = repo.pushed_at ?? repo.updated_at ?? null;
+  const maintenanceActive = Boolean(
+    lastTouchIso && Date.now() - new Date(lastTouchIso).getTime() <= 45 * 86_400_000,
+  );
+
   return {
     ok: true,
     data: {
@@ -363,15 +395,29 @@ export async function fetchGithubRepoIntel(repoUrlOrName: string): Promise<Githu
       name: repo.name,
       description: repo.description,
       htmlUrl: repo.html_url,
+      defaultBranch: repo.default_branch ?? "main",
       primaryLanguage: repo.language,
       languages,
       technologies,
       stars: repo.stargazers_count,
       forks: repo.forks_count,
+      openIssues: repo.open_issues_count ?? 0,
+      openPullRequests,
       isFork: repo.fork,
       pushedAt: repo.pushed_at,
+      updatedAt: repo.updated_at ?? repo.pushed_at,
+      licenseName: repo.license?.spdx_id ?? repo.license?.name ?? null,
       contributors,
       activity,
+      health: {
+        maintenanceActive,
+        hasDocumentationSignal: hasReadme || Boolean(repo.has_wiki),
+        openIssuesCount: repo.open_issues_count ?? 0,
+        recentReleasesCount,
+        contributorCount: contributors.length,
+        disclaimer:
+          "Contextual public repository indicators only — not a formal security audit or guarantee of code safety.",
+      },
       fetchedAt: new Date().toISOString(),
     },
   };

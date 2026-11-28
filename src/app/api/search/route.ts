@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import { isDemoShowcaseEnabled } from "@/lib/auth/session";
-import { getDevelopers, getFundingOpportunities, getProjects } from "@/lib/data";
+import {
+  getDevelopers,
+  getFundingOpportunities,
+  getHackathons,
+  getProjects,
+} from "@/lib/data";
+import { ECOSYSTEMS } from "@/lib/ecosystems";
 
 export async function GET() {
   const demoCookie = await isDemoShowcaseEnabled();
-  const [devsRes, projsRes, oppsRes] = await Promise.all([
+  const [devsRes, projsRes, oppsRes, hackathonsRes] = await Promise.all([
     getDevelopers({ includeDemo: true }),
     getProjects({ includeDemo: true }),
     getFundingOpportunities({ includeDemo: true }),
+    getHackathons({ includeDemo: true }),
   ]);
 
   // Prefer real DB items; include demo showcase items when demo is toggled OR when real DB is empty so discovery works immediately.
@@ -51,5 +58,24 @@ export async function GET() {
       isDemo: o.source === "demo",
     }));
 
-  return NextResponse.json({ developers, projects, opportunities });
+  const hackathons = hackathonsRes.hackathons
+    .filter((h) => showDemo || h.source !== "demo")
+    .slice(0, 30)
+    .map((h) => ({
+      slug: h.slug,
+      name: h.name,
+      ecosystem: h.ecosystem,
+      organizer: h.organizer,
+      status: h.status,
+      isDemo: h.source === "demo",
+    }));
+
+  const ecosystems = ECOSYSTEMS.map((e) => ({
+    slug: e.slug,
+    name: e.name,
+    short: e.slug.toUpperCase(),
+    description: e.active ? "Active" : "Indexed",
+  }));
+
+  return NextResponse.json({ developers, projects, opportunities, hackathons, ecosystems });
 }

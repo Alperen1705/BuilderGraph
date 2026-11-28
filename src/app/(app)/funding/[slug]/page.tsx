@@ -16,6 +16,7 @@ import {
 import { ReportButton } from "@/components/funding/report-modal";
 import { EcosystemBadge } from "@/components/shared/ecosystem-badge";
 import { DemoBadge } from "@/components/shared/states";
+import { WatchButton } from "@/components/shared/watch-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,7 +58,16 @@ export default async function FundingDetailPage({ params }: Params) {
           <ArrowLeft className="size-3.5" /> {t("funding.allOpportunities")}
         </Link>
 
-        <ReportButton targetType="funding_opportunity" targetId={opp.id} signedIn={!!user} />
+        <div className="flex items-center gap-2">
+          <WatchButton
+            entityType="funding"
+            entitySlug={opp.slug}
+            label={opp.title}
+            subtitle={`${opp.providerName} · ${amountText}`}
+            href={`/funding/${opp.slug}`}
+          />
+          <ReportButton targetType="funding_opportunity" targetId={opp.id} signedIn={!!user} />
+        </div>
       </div>
 
       {!fullyVerified && (

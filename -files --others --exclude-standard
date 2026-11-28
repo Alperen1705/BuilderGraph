@@ -1,0 +1,35 @@
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/(app)/developers/[username]/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/(app)/funding/[slug]/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/(app)/projects/[slug]/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/(app)/projects/page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/app/api/search/route.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/layout/app-shell.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/layout/command-palette.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/providers/solana-wallet-provider.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/data/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/github/client.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/solana/wallet-standard.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/store/local-store.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/types.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/tr.json', LF will be replaced by CRLF the next time Git touches it
+ README.md                                          | 290 [32m++++++++++[m[31m-----------[m
+ package.json                                       |   3 [32m+[m[31m-[m
+ src/app/(app)/developers/[username]/page.tsx       | 101 [32m++++++[m[31m-[m
+ src/app/(app)/funding/[slug]/page.tsx              |  12 [32m+[m[31m-[m
+ src/app/(app)/projects/[slug]/page.tsx             | 108 [32m+++++++[m[31m-[m
+ src/app/(app)/projects/page.tsx                    |   8 [32m+[m[31m-[m
+ src/app/api/search/route.ts                        |  32 [32m++[m[31m-[m
+ src/components/layout/app-shell.tsx                |   8 [32m+[m
+ src/components/layout/command-palette.tsx          |  90 [32m++++++[m[31m-[m
+ .../providers/solana-wallet-provider.tsx           | 144 [32m++++++++++[m
+ src/lib/data/index.ts                              |  50 [32m++++[m
+ src/lib/github/client.ts                           |  48 [32m+++[m[31m-[m
+ src/lib/solana/wallet-standard.ts                  |  58 [32m+++++[m
+ src/lib/store/local-store.ts                       |   6 [32m+[m
+ src/lib/types.ts                                   |  46 [32m++++[m
+ src/locales/en.json                                | 178 [32m++++++++++++[m[31m-[m
+ src/locales/tr.json                                | 178 [32m++++++++++++[m[31m-[m
+ 17 files changed, 1182 insertions(+), 178 deletions(-)

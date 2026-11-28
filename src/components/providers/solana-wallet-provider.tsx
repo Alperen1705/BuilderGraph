@@ -42,6 +42,7 @@ import {
   disconnectDetectedWallet,
   extractAddress,
   isMobileBrowser,
+  signMessageWithWallet,
   type DetectedWalletOption,
   type WalletErrorCode,
 } from "@/lib/solana/wallet-standard";
@@ -49,6 +50,7 @@ import { cn } from "@/lib/utils";
 
 export type WalletConnectionStatus = "disconnected" | "connecting" | "connected" | "error";
 export type RpcHealthStatus = "idle" | "loading" | "ready" | "error";
+export type WalletVerificationStatus = "unverified" | "signing" | "verifying" | "verified" | "error";
 
 const WALLET_PREF_STORAGE_KEY = "buildergraph_wallet_id";
 
@@ -75,6 +77,10 @@ interface SolanaWalletContextValue {
   connectWallet: (walletId: string) => Promise<boolean>;
   disconnectWallet: () => Promise<void>;
   refreshAccountInfo: () => Promise<void>;
+  verificationStatus: WalletVerificationStatus;
+  verifiedAddress: string | null;
+  verificationError: string | null;
+  verifyWallet: () => Promise<boolean>;
 }
 
 const SolanaWalletContext = createContext<SolanaWalletContextValue | null>(null);
@@ -120,6 +126,9 @@ export function SolanaWalletProvider({ children }: { children: React.ReactNode }
   const [publicKey, setPublicKey] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<WalletErrorCode | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
+  const [verificationStatus, setVerificationStatus] = useState<WalletVerificationStatus>("unverified");
+  const [verifiedAddress, setVerifiedAddress] = useState<string | null>(null);
+  const [verificationError, setVerificationError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
   // Public read-only RPC state
@@ -338,6 +347,78 @@ export function SolanaWalletProvider({ children }: { children: React.ReactNode }
     await fetchOnChainIdentity(publicKey);
   }, [publicKey, fetchOnChainIdentity]);
 
+  const verifyWallet = useCallback(async (): Promise<boolean> => {
+    if (!publicKey || !walletId) return false;
+    const option = wallets.find((w) => w.id === walletId);
+    if (!option) {
+      setVerificationStatus("error");
+      setVerificationError(t("wallet.verifyNoWallet"));
+      return false;
+    }
+
+    setVerificationStatus("signing");
+    setVerificationError(null);
+
+    try {
+      const nonceRes = await fetch("/api/wallet/nonce", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ publicKey }),
+      });
+      const nonceData = (await nonceRes.json()) as {
+        nonce?: string;
+        message?: string;
+        error?: string;
+      };
+      if (!nonceRes.ok || !nonceData.nonce || !nonceData.message) {
+        setVerificationStatus("error");
+        setVerificationError(t("wallet.verifyNonceFailed"));
+        return false;
+      }
+
+      const signatureBytes = await signMessageWithWallet(option, nonceData.message, publicKey);
+      const signatureBase64 = btoa(String.fromCharCode(...signatureBytes));
+
+      setVerificationStatus("verifying");
+      const verifyRes = await fetch("/api/wallet/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          publicKey,
+          nonce: nonceData.nonce,
+          signature: signatureBase64,
+        }),
+      });
+      const verifyData = (await verifyRes.json()) as {
+        verified?: boolean;
+        error?: string;
+      };
+
+      if (!verifyRes.ok || !verifyData.verified) {
+        setVerificationStatus("error");
+        setVerificationError(
+          verifyData.error === "expired"
+            ? t("wallet.verifyNonceExpired")
+            : verifyData.error === "already_used"
+              ? t("wallet.verifyNonceReused")
+              : t("wallet.verifyFailed"),
+        );
+        return false;
+      }
+
+      setVerifiedAddress(publicKey);
+      setVerificationStatus("verified");
+      return true;
+    } catch (err) {
+      const { code } = classifyWalletError(err);
+      setVerificationStatus("error");
+      setVerificationError(
+        code === "rejected" ? t("wallet.verifyRejected") : t("wallet.verifyFailed"),
+      );
+      return false;
+    }
+  }, [publicKey, walletId, wallets, t]);
+
   const value = useMemo<SolanaWalletContextValue>(
     () => ({
       status,
@@ -362,6 +443,10 @@ export function SolanaWalletProvider({ children }: { children: React.ReactNode }
       connectWallet,
       disconnectWallet,
       refreshAccountInfo,
+      verificationStatus,
+      verifiedAddress,
+      verificationError,
+      verifyWallet,
     }),
     [
       status,
@@ -386,6 +471,10 @@ export function SolanaWalletProvider({ children }: { children: React.ReactNode }
       connectWallet,
       disconnectWallet,
       refreshAccountInfo,
+      verificationStatus,
+      verifiedAddress,
+      verificationError,
+      verifyWallet,
     ],
   );
 
@@ -423,6 +512,10 @@ export function useSolanaWallet(): SolanaWalletContextValue {
       connectWallet: async () => false,
       disconnectWallet: async () => {},
       refreshAccountInfo: async () => {},
+      verificationStatus: "unverified",
+      verifiedAddress: null,
+      verificationError: null,
+      verifyWallet: async () => false,
     };
   }
   return ctx;
@@ -539,6 +632,10 @@ function SolanaWalletModal() {
     connectWallet,
     disconnectWallet,
     refreshAccountInfo,
+    verificationStatus,
+    verifiedAddress,
+    verificationError,
+    verifyWallet,
   } = useSolanaWallet();
   const { t } = useI18n();
   const { pushToast } = useToast();
@@ -689,6 +786,53 @@ function SolanaWalletModal() {
                 {t("wallet.ownerProgramLabel")}: {shortenSolanaAddress(accountOwner, 6)} ·{" "}
                 {accountExecutable ? "Executable" : "System Account"}
               </p>
+            )}
+          </div>
+
+          {network !== "devnet" && (
+            <div className="flex items-start gap-2.5 rounded-sm border border-warning/40 bg-warning/10 p-3 text-xs text-warning">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <p>{t("wallet.wrongNetworkWarning")}</p>
+            </div>
+          )}
+
+          {/* Wallet Ownership Verification */}
+          <div className="space-y-2 rounded-sm border border-border bg-card-elevated p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  {t("wallet.verificationLabel")}
+                </span>
+                <Badge
+                  variant={
+                    verificationStatus === "verified" && verifiedAddress === publicKey
+                      ? "success"
+                      : "default"
+                  }
+                >
+                  {verificationStatus === "verified" && verifiedAddress === publicKey
+                    ? t("wallet.verifiedBadge")
+                    : t("wallet.notVerifiedBadge")}
+                </Badge>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={verifyWallet}
+                disabled={
+                  verificationStatus === "signing" || verificationStatus === "verifying"
+                }
+              >
+                {verificationStatus === "signing"
+                  ? t("wallet.signingMessage")
+                  : verificationStatus === "verifying"
+                    ? t("wallet.verifyingSignature")
+                    : t("wallet.verifyButton")}
+              </Button>
+            </div>
+            {verificationError && (
+              <p className="font-mono text-[11px] text-warning">{verificationError}</p>
             )}
           </div>
 

@@ -7,6 +7,7 @@ import {
   DEMO_FUNDING_OPPORTUNITIES,
   DEMO_FUNDING_RECORDS,
 } from "@/lib/demo/funding-demo";
+import { DEMO_HACKATHON_PROJECTS, DEMO_HACKATHONS } from "@/lib/demo/hackathons-demo";
 import { ECOSYSTEMS } from "@/lib/ecosystems";
 import { readLocalDb } from "@/lib/store/local-store";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -20,6 +21,8 @@ import type {
   FundingApplication,
   FundingOpportunity,
   FundingProvider,
+  Hackathon,
+  HackathonProject,
   ModerationReport,
   Project,
   ProjectFundingRecord,
@@ -581,4 +584,51 @@ export async function getSupportedFundingRecords(opts?: {
     combined = combined.filter((r) => r.projectSlug === opts.projectSlug);
   }
   return { records: combined, demoEnabled };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hackathon Intelligence Data Access                                         */
+/* -------------------------------------------------------------------------- */
+
+export async function getHackathons(opts?: { includeDemo?: boolean }): Promise<{
+  hackathons: Hackathon[];
+  entries: HackathonProject[];
+  demoEnabled: boolean;
+}> {
+  const demoEnabled = opts?.includeDemo ?? (await isDemoShowcaseEnabled());
+  const db = readLocalDb();
+  const realH = db.hackathons.filter((h) => h.source !== "demo");
+  const realE = db.hackathonProjects.filter((e) => e.source !== "demo");
+
+  const hackathons = demoEnabled
+    ? [...realH, ...DEMO_HACKATHONS.filter((dm) => !realH.some((r) => r.slug === dm.slug))]
+    : realH;
+  const entries = demoEnabled
+    ? [...realE, ...DEMO_HACKATHON_PROJECTS.filter((dm) => !realE.some((r) => r.id === dm.id))]
+    : realE;
+
+  return { hackathons, entries, demoEnabled };
+}
+
+export async function getHackathonBySlug(slug: string): Promise<{
+  hackathon: Hackathon | null;
+  entries: HackathonProject[];
+}> {
+  const { hackathons, entries } = await getHackathons({ includeDemo: true });
+  const hackathon = hackathons.find((h) => h.slug === slug) ?? null;
+  if (!hackathon) return { hackathon: null, entries: [] };
+  return {
+    hackathon,
+    entries: entries.filter((e) => e.hackathonId === hackathon.id),
+  };
+}
+
+export async function getHackathonsForProject(projectSlug: string): Promise<
+  { hackathon: Hackathon; entry: HackathonProject }[]
+> {
+  const { hackathons, entries } = await getHackathons({ includeDemo: true });
+  const byId = new Map(hackathons.map((h) => [h.id, h]));
+  return entries
+    .filter((e) => e.projectSlug === projectSlug && byId.has(e.hackathonId))
+    .map((entry) => ({ hackathon: byId.get(entry.hackathonId)!, entry }));
 }

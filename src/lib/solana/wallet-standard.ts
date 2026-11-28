@@ -315,3 +315,61 @@ export async function disconnectDetectedWallet(option?: DetectedWalletOption): P
     // Ignore disconnect cleanup errors
   }
 }
+
+export async function signMessageWithWallet(
+  option: DetectedWalletOption,
+  message: string,
+  address: string,
+): Promise<Uint8Array> {
+  const messageBytes = new TextEncoder().encode(message);
+
+  // 1. Try Wallet Standard solana:signMessage
+  const signFeature = option.standard?.features["solana:signMessage"] as
+    | {
+        signMessage: (input: {
+          account: { address: string; publicKey: Uint8Array; chains: string[]; features: string[] };
+          message: Uint8Array;
+        }) => Promise<Array<{ signature: Uint8Array }>>;
+      }
+    | undefined;
+
+  if (signFeature && option.standard?.accounts?.length) {
+    const account =
+      option.standard.accounts.find((a) => extractAddress(a.address) === address) ??
+      option.standard.accounts[0];
+    if (account) {
+      const results = await signFeature.signMessage({
+        account: account as unknown as {
+          address: string;
+          publicKey: Uint8Array;
+          chains: string[];
+          features: string[];
+        },
+        message: messageBytes,
+      });
+      if (results?.[0]?.signature) {
+        return new Uint8Array(results[0].signature);
+      }
+    }
+  }
+
+  // 2. Fallback to injected Phantom/Solflare signMessage
+  const injected = option.injected as
+    | (typeof option.injected & {
+        signMessage?: (
+          msg: Uint8Array,
+          display?: string,
+        ) => Promise<{ signature: Uint8Array } | Uint8Array>;
+      })
+    | undefined;
+
+  if (injected?.signMessage) {
+    const res = await injected.signMessage(messageBytes, "utf8");
+    if (res instanceof Uint8Array) return res;
+    if (res && "signature" in res && res.signature) {
+      return new Uint8Array(res.signature);
+    }
+  }
+
+  throw new Error("Wallet does not support message signing.");
+}
