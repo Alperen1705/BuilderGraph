@@ -1,0 +1,256 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Light Technical Grid — crisp white / off-white technical interface */
+:root,
+.light {
+  --radius: 0.375rem;
+  --background: #f7f8fa;
+  --surface: #f0f2f6;
+  --foreground: #0b0e14;
+  --card: #ffffff;
+  --card-elevated: #f5f7fa;
+  --card-foreground: #0b0e14;
+  --popover: #ffffff;
+  --muted: #eef1f5;
+  --muted-foreground: #525d6f;
+  --border: #dde2ea;
+  --input: #c8d0dc;
+  --primary: #0b0e14;
+  --primary-foreground: #ffffff;
+  --accent: #eaedf3;
+  --brand: #0284c7;
+  --violet: #6851e8;
+  --success: #059669;
+  --warning: #c27803;
+  --danger: #dc2626;
+  --edge: #c4cddb;
+  --mask: rgba(247, 248, 250, 0.8);
+  --grid-line: rgba(15, 23, 42, 0.048);
+  --grid-line-strong: rgba(15, 23, 42, 0.085);
+  --overlay: rgba(11, 14, 20, 0.45);
+  --card-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --card-highlight: rgba(255, 255, 255, 0.9);
+  color-scheme: light;
+}
+
+/* Dark Technical Grid — near-black / deep charcoal technical interface */
+.dark {
+  --radius: 0.375rem;
+  --background: #060709;
+  --surface: #0b0d11;
+  --foreground: #f1f4f9;
+  --card: #0e1116;
+  --card-elevated: #13171f;
+  --card-foreground: #f1f4f9;
+  --popover: #11151d;
+  --muted: #151922;
+  --muted-foreground: #848e9f;
+  --border: #1d222c;
+  --input: #272e3c;
+  --primary: #f1f4f9;
+  --primary-foreground: #060709;
+  --accent: #171c26;
+  --brand: #2bc0e4;
+  --violet: #8b7cf6;
+  --success: #2fb380;
+  --warning: #e59917;
+  --danger: #f04458;
+  --edge: #262f40;
+  --mask: rgba(6, 7, 9, 0.78);
+  --grid-line: rgba(255, 255, 255, 0.032);
+  --grid-line-strong: rgba(255, 255, 255, 0.06);
+  --overlay: rgba(3, 4, 7, 0.74);
+  --card-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --card-highlight: rgba(255, 255, 255, 0.03);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-elevated: var(--card-elevated);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-brand: var(--brand);
+  --color-violet: var(--violet);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-edge: var(--edge);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --font-sans: var(--font-geist-sans), "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 24%, transparent);
+  color: var(--foreground);
+}
+
+/* Precision technical coordinate grids (theme-aware) */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-grid-fine {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Restrained technical surface wash — no neon/glowing gradients */
+.bg-intel-radial {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 75%, transparent) 0%,
+    transparent 240px
+  );
+}
+
+/* Crisp 1px technical panel surface */
+.surface-card {
+  background: var(--card);
+  box-shadow:
+    inset 0 1px 0 0 var(--card-highlight),
+    var(--card-shadow);
+}
+
+/* Corner crosshair markers for primary intelligence matrices */
+.tech-corners {
+  position: relative;
+}
+.tech-corners::before,
+.tech-corners::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--border));
+}
+.tech-corners::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+.tech-corners::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+/* Modal / palette backdrop */
+.bg-overlay {
+  background-color: var(--overlay);
+}
+
+/* Micro-animations */
+@keyframes enterFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.985) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pulseNode {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.animate-enter {
+  animation: enterFadeUp 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-in {
+  animation: modalIn 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-edge-flow {
+  stroke-dasharray: 4 8;
+  animation: dashFlow 1.8s linear infinite;
+}
+
+/* React Flow precision dual-theme tokens */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke-default: var(--edge);
+  --xy-controls-button-background-color: var(--card);
+  --xy-controls-button-background-color-hover: var(--accent);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-minimap-background-color: var(--surface);
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__attribution {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

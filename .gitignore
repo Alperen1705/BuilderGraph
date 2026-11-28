@@ -1,0 +1,38 @@
+# Dependencies
+node_modules
+/node_modules
+
+# Next.js & build artifacts
+.next
+/.next
+out
+/out
+build
+/build
+dist
+/dist
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Local persistent workspace database & uploads
+.local-data
+/.local-data
+*.sqlite
+*.db
+
+# Environment variables & private credentials (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets.*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea
+.vscode/*
+!.vscode/extensions.json
