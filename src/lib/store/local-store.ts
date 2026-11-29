@@ -67,12 +67,38 @@ function emptyDb(): LocalDatabase {
   };
 }
 
+export function isReadOnlyServerlessRuntime(): boolean {
+  return (
+    process.env.VERCEL === "1" ||
+    Boolean(process.env.VERCEL_ENV) ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME)
+  );
+}
+
 function ensureDirs() {
+  if (isReadOnlyServerlessRuntime()) {
+    throw new Error(
+      "Local filesystem persistence is unavailable in a read-only serverless environment. Configure Supabase for persistent storage.",
+    );
+  }
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
 export function readLocalDb(): LocalDatabase {
+  if (isReadOnlyServerlessRuntime()) {
+    if (!fs.existsSync(DB_FILE)) {
+      return emptyDb();
+    }
+    try {
+      const raw = fs.readFileSync(DB_FILE, "utf8");
+      const parsed = JSON.parse(raw) as Partial<LocalDatabase>;
+      return { ...emptyDb(), ...parsed };
+    } catch {
+      return emptyDb();
+    }
+  }
+
   ensureDirs();
   if (!fs.existsSync(DB_FILE)) {
     const initial = emptyDb();
@@ -200,7 +226,9 @@ export function saveLocalUpload(bucket: "avatars" | "funding-documents", subPath
 }
 
 export function readLocalUpload(storagePath: string): Buffer | null {
-  ensureDirs();
+  if (!isReadOnlyServerlessRuntime()) {
+    ensureDirs();
+  }
   const normalized = path.normalize(storagePath).replace(/^(\.\.(\/|\\|$))+/, "");
   const fullPath = path.join(UPLOADS_DIR, normalized);
   if (!fullPath.startsWith(UPLOADS_DIR) || !fs.existsSync(fullPath)) return null;
